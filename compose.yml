@@ -1,16 +1,16 @@
 services:
-  tinyllm:
+  agent_ui_webclient:
     build: .
     networks: [web]
     labels:
       - traefik.enable=true
       - traefik.docker.network=web
-      - traefik.http.routers.tinyllm.rule=Host(`portfolio.xarxax.xyz`) && PathPrefix(`/tinyllm`)
-      - traefik.http.routers.tinyllm.entrypoints=websecure
-      - traefik.http.routers.tinyllm.tls.certresolver=le
-      - traefik.http.routers.tinyllm.middlewares=tinyllm-strip
-      - traefik.http.middlewares.tinyllm-strip.stripprefix.prefixes=/tinyllm
-      - traefik.http.services.tinyllm.loadbalancer.server.port=80
+      - traefik.http.routers.agent_ui_webclient.rule=Host(`portfolio.xarxax.xyz`) && PathPrefix(`/agent_ui_webclient`)
+      - traefik.http.routers.agent_ui_webclient.entrypoints=websecure
+      - traefik.http.routers.agent_ui_webclient.tls.certresolver=le
+      - traefik.http.routers.agent_ui_webclient.middlewares=agent_ui_webclient-strip
+      - traefik.http.middlewares.agent_ui_webclient-strip.stripprefix.prefixes=/agent_ui_webclient
+      - traefik.http.services.agent_ui_webclient.loadbalancer.server.port=80
     restart: unless-stopped
 networks:
   web:
