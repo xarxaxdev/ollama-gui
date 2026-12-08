@@ -25,7 +25,10 @@ const generatedAt = ref('')
 
 // The catalog ships with the app (no request to ollama.com); load it only when the manager opens
 onMounted(async () => {
-  const data = (await import('../../data/model-catalog.json')).default
+  const data =
+    import.meta.env.VITE_BACKEND === 'browser'
+      ? (await import('../../browser/catalog.json')).default
+      : (await import('../../data/model-catalog.json')).default
   catalog.value = data.models
   generatedAt.value = data.generatedAt
 })

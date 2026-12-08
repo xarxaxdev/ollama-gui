@@ -13,6 +13,7 @@ export function resolveHost(
   dev = import.meta.env.DEV,
   origin = typeof location !== 'undefined' ? location.origin : FALLBACK_HOST,
 ): string {
+  if (import.meta.env.VITE_BACKEND === 'browser') return 'this browser'
   const pick = setting?.trim() || env?.trim() || (dev ? '/' : FALLBACK_HOST)
   if (pick === '/') return origin
   // "localhost:11434" or "192.168.1.5:11434" would otherwise be fetched as a relative path
@@ -39,12 +40,18 @@ interface RequestOptions {
 async function send(path: string, { method = 'GET', body, signal }: RequestOptions) {
   let response: Response
   try {
-    response = await fetch(`${resolveHost()}/api/${path}`, {
-      method,
-      signal,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    // In-browser build: answer from the local model engine instead of an Ollama server
+    if (import.meta.env.VITE_BACKEND === 'browser') {
+      const { browserFetch } = await import('../browser/api')
+      response = await browserFetch(path, method, body as Record<string, unknown> | undefined, signal)
+    } else {
+      response = await fetch(`${resolveHost()}/api/${path}`, {
+        method,
+        signal,
+        headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+    }
   } catch (error) {
     if (signal?.aborted) throw error
     throw new OllamaError(`Can't reach Ollama at ${resolveHost()}`)

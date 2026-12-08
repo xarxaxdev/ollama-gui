@@ -18,6 +18,7 @@
     "ci:local": "docker pull -q catthehacker/ubuntu:act-latest >/dev/null && act"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.0",
     "@tabler/icons-vue": "^3.55.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vscode/markdown-it-katex": "^1.1.2",

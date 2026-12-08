@@ -3,11 +3,18 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// In-browser build (VITE_BACKEND=browser): relative base so the app works under a path prefix
+// such as /tinyllm/, and no service worker (its cache would pin old builds under that prefix).
+const browserBuild = process.env.VITE_BACKEND === 'browser'
+
 export default defineConfig({
+  base: browserBuild ? './' : '/',
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['@huggingface/transformers'] },
   plugins: [
     vue(),
     tailwindcss(),
-    VitePWA({
+    ...(browserBuild ? [] : [VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'logo.png'],
       manifest: {
@@ -26,7 +33,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       },
-    }),
+    })]),
   ],
   build: {
     rolldownOptions: {

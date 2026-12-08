@@ -1,25 +1,17 @@
 services:
-  ollama:
-    image: ollama/ollama
-    container_name: ollama
-    ports:
-      - 11434:11434
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-    volumes:
-      - ./ollama_data/:/root/.ollama
-
-  ollama-gui:
-    container_name: ollama_gui
+  tinyllm:
     build: .
-    environment:
-      - OLLAMA_URL=http://ollama:11434
-    depends_on:
-      - ollama
-    ports:
-      - 8080:80
+    networks: [web]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.routers.tinyllm.rule=Host(`portfolio.xarxax.xyz`) && PathPrefix(`/tinyllm`)
+      - traefik.http.routers.tinyllm.entrypoints=websecure
+      - traefik.http.routers.tinyllm.tls.certresolver=le
+      - traefik.http.routers.tinyllm.middlewares=tinyllm-strip
+      - traefik.http.middlewares.tinyllm-strip.stripprefix.prefixes=/tinyllm
+      - traefik.http.services.tinyllm.loadbalancer.server.port=80
+    restart: unless-stopped
+networks:
+  web:
+    external: true

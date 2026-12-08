@@ -2,6 +2,8 @@
 // The logo is a black outline with an opaque white fill, so it can't simply be inverted for
 // dark mode. A white badge keeps it legible on any background.
 withDefaults(defineProps<{ size?: number }>(), { size: 24 })
+// Respect Vite's `base` so the logo also loads when the app is served under a path prefix
+const BASE = import.meta.env.BASE_URL
 </script>
 
 <template>
@@ -10,7 +12,7 @@ withDefaults(defineProps<{ size?: number }>(), { size: 24 })
     :style="{ width: `${size}px`, height: `${size}px` }"
   >
     <img
-      src="/logo.png"
+      :src="`${BASE}logo.png`"
       alt=""
       class="w-auto"
       :style="{ height: `${Math.round(size * 0.62)}px` }"
