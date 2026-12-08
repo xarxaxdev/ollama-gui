@@ -50,8 +50,18 @@ export const BROWSER_MODELS: BrowserModel[] = [
   },
 ]
 
-export const findModel = (name: unknown): BrowserModel | undefined =>
-  typeof name === 'string' ? BROWSER_MODELS.find((m) => m.name === name) : undefined
+export function findModel(name: unknown): BrowserModel | undefined {
+  if (typeof name !== 'string') return undefined
+  const ref = name.trim()
+  const exact = BROWSER_MODELS.find((m) => m.name === ref)
+  if (exact) return exact
+  // The pull box suggests bare names ("smollm2"), and Ollama treats a missing tag as ":latest".
+  // Resolve both to the first (smallest) size of that family.
+  const [base, tag] = ref.split(':')
+  if (tag === undefined || tag === 'latest')
+    return BROWSER_MODELS.find((m) => m.name.split(':')[0] === base)
+  return undefined
+}
 
 export interface Installed {
   /** Bytes downloaded when the model was pulled. */
